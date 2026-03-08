@@ -3,37 +3,111 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ОСАГО и Финансы — Такси 36</title>
-    
-    <!-- ТВОЯ ЯНДЕКС.МЕТРИКА (ID: 106829751) -->
-    <script type="text/javascript">
-        (function(m,e,t,r,i,k,a){
-            m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-            m[i].l=1*new Date();
-            for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-            k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
-        })(window, document,'script','https://mc.yandex.ru', 'ym');
-        ym(106829751, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
-    </script>
-    
+    <title>Viktanya — Финансовый Хаб</title>
     <style>
-        body { font-family: sans-serif; margin: 0; padding: 0; background: #f4f7f9; text-align: center; }
-        .header { background: #0052cc; color: white; padding: 40px 20px; }
-        .header h1 { margin: 0; font-size: 26px; }
-        .taxi-img { width: 100%; max-width: 700px; border-radius: 12px; margin: 20px 0; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
-        .content { max-width: 1000px; margin: 0 auto; padding: 20px; background: white; border-radius: 15px; min-height: 800px; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 0; background: #000; overflow: hidden; }
+        
+        /* ВЕРХНЯЯ ПАНЕЛЬ ВОЗВРАТА */
+        .nav-panel { position: fixed; top: 0; width: 100%; background: rgba(17,17,17,0.95); padding: 15px 0; text-align: center; z-index: 999; border-bottom: 1px solid #333; }
+        .back-btn { background: #f39c12; color: white; padding: 12px 40px; border-radius: 50px; cursor: pointer; border: none; font-size: 1.2em; font-weight: bold; box-shadow: 0 0 20px rgba(243,156,18,0.5); transition: 0.3s; }
+        .back-btn:hover { transform: scale(1.1); filter: brightness(1.2); }
+
+        /* ВИТРИНА (ПОТРОХА) */
+        #main-iframe { width: 100%; height: 100vh; border: none; background: #fff; margin-top: 65px; }
+
+        /* ГЛАВНАЯ ШТОРКА (ФОН) */
+        #money-grid-modal {
+            display:flex; position:fixed; top:0; left:0; width:100%; height:100%; 
+            background:rgba(0,0,0,0.93); z-index:10000; justify-content:center; align-items:center; 
+            backdrop-filter: blur(15px); transition: opacity 0.6s ease;
+        }
+
+        /* КОНТЕЙНЕР С КНОПКАМИ */
+        .modal-content {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 25px; 
+            max-width: 900px; width: 95%; transition: all 0.7s ease-in-out;
+        }
+        
+        /* ОБЩИЙ СТИЛЬ СТЕКЛЯННОЙ КНОПКИ */
+        .grid-btn, .loan-btn { 
+            position: relative; overflow: hidden;
+            display:flex; flex-direction:column; justify-content:center; align-items:center;
+            height:200px; text-decoration:none; border-radius:35px; 
+            font-weight:900; font-size:2.2em; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255,255,255,0.15); filter: brightness(0.9);
+        }
+
+        /* ГЛЯНЦЕВЫЙ БЛИК СВЕРХУ (СТЕКЛО) */
+        .grid-btn::before, .loan-btn::before {
+            content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 50%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0) 100%);
+        }
+
+        /* ЦВЕТА И ПОДСВЕТКА ПРИ НАВЕДЕНИИ */
+        .alfa { background: linear-gradient(135deg, #ff4b2b, #ff0000); color: white !important; }
+        .alfa:hover { filter: brightness(1.3); box-shadow: 0 0 50px rgba(255, 0, 0, 0.8); transform: scale(1.05); }
+
+        .vtb { background: linear-gradient(135deg, #00d2ff, #0072ff); color: white !important; }
+        .vtb:hover { filter: brightness(1.3); box-shadow: 0 0 50px rgba(0, 210, 255, 0.8); transform: scale(1.05); }
+
+        .tbank { background: linear-gradient(135deg, #fff275, #ffdd2d); color: #000 !important; }
+        .tbank:hover { filter: brightness(1.2); box-shadow: 0 0 50px rgba(255, 221, 45, 0.9); transform: scale(1.05); }
+
+        .sber { background: linear-gradient(135deg, #56ab2f, #21a038); color: white !important; }
+        .sber:hover { filter: brightness(1.3); box-shadow: 0 0 50px rgba(33, 255, 56, 0.7); transform: scale(1.05); }
+
+        .loan-btn { 
+            grid-column: span 2; height: 150px; font-size: 2.5em; 
+            background: linear-gradient(135deg, #a55eea, #6c5ce7); color: white !important;
+        }
+        .loan-btn:hover { filter: brightness(1.4); box-shadow: 0 0 60px rgba(165, 94, 234, 0.8); transform: scale(1.03); }
+
+        /* КЛАССЫ ДЛЯ АНИМАЦИИ РАЗЛЕТА */
+        .fly-left { transform: translateX(-180%) rotate(-15deg); opacity: 0; }
+        .fly-right { transform: translateX(180%) rotate(15deg); opacity: 0; }
+        .fly-down { transform: translateY(180%); opacity: 0; }
+        .fade-out { opacity: 0; pointer-events: none; }
     </style>
 </head>
 <body>
-<div class="header">
-    <h1>ОСАГО для такси и личных авто</h1>
-    <p>Выгодные карты ВТБ, Газпромбанка и кредиты онлайн</p>
-    <img src="https://images.unsplash.com" class="taxi-img" alt="Такси 36">
-</div>
-<div class="content">
-    <!-- ТВОЙ НОВЫЙ КОД ПАМПАДУ -->
-    <iframe src="https://ppdu.ru/d673e570-58a6-481d-bf39-4bf4fb1a81ac" style="width: 100%; border: none; min-width: 320px; min-height: 800px; overflow: hidden;" id="ppdwiOffer" scrolling="no"></iframe>
-    <script src="https://b2c.pampadu.ru/ppdw.js"></script>
-</div>
+
+    <div class="nav-panel">
+        <button class="back-btn" onclick="resetMenu()">🏠 ВЫБРАТЬ ДРУГОЙ БАНК</button>
+    </div>
+
+    <!-- ТВОИ ПОТРОХА (ВИТРИНА) -->
+    <iframe src="https://m.viktanya.ru" id="main-iframe" name="main-iframe"></iframe>
+
+    <!-- ШТОРКА -->
+    <div id="money-grid-modal">
+        <div class="modal-content" id="btn-container">
+            <a id="btn-alfa" href="https://m.viktanya.ru" target="main-iframe" onclick="animateExit()" class="grid-btn alfa">🔴 АЛЬФА</a>
+            <a id="btn-vtb" href="https://m.viktanya.ru" target="main-iframe" onclick="animateExit()" class="grid-btn vtb">🔵 ВТБ</a>
+            <a id="btn-tbank" href="https://m.viktanya.ru" target="main-iframe" onclick="animateExit()" class="grid-btn tbank">🟡 Т-БАНК</a>
+            <a id="btn-sber" href="https://m.viktanya.ru" target="main-iframe" onclick="animateExit()" class="grid-btn sber">🟢 СБЕР</a>
+            <a id="btn-loans" href="https://m.viktanya.ru" target="main-iframe" onclick="animateExit()" class="loan-btn">💜 МИКРОЗАЙМЫ 0%</a>
+        </div>
+    </div>
+
+    <script>
+        function animateExit() {
+            document.getElementById('btn-alfa').classList.add('fly-left');
+            document.getElementById('btn-tbank').classList.add('fly-left');
+            document.getElementById('btn-vtb').classList.add('fly-right');
+            document.getElementById('btn-sber').classList.add('fly-right');
+            document.getElementById('btn-loans').classList.add('fly-down');
+            document.getElementById('money-grid-modal').classList.add('fade-out');
+            setTimeout(() => { document.getElementById('money-grid-modal').style.display = 'none'; }, 700);
+        }
+
+        function resetMenu() {
+            const modal = document.getElementById('money-grid-modal');
+            modal.style.display = 'flex';
+            modal.classList.remove('fade-out');
+            ['btn-alfa', 'btn-vtb', 'btn-tbank', 'btn-sber', 'btn-loans'].forEach(id => {
+                document.getElementById(id).classList.remove('fly-left', 'fly-right', 'fly-down');
+            });
+        }
+    </script>
 </body>
 </html>
